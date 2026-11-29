@@ -35,18 +35,52 @@ sealed interface Screen {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val crash = java.io.File(filesDir, "crash.txt")
+        if (crash.exists()) { showCrash(crash); return }
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
                 .launch(android.Manifest.permission.POST_NOTIFICATIONS)
         }
         setContent { KaraokeTheme { AppRoot() } }
     }
+
+    /** Düz Android görünümleriyle (Compose kullanmadan) çökme raporu ekranı */
+    private fun showCrash(f: java.io.File) {
+        val text = f.readText()
+        val pad = (16 * resources.displayMetrics.density).toInt()
+        val root = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setBackgroundColor(android.graphics.Color.BLACK)
+            setPadding(pad, pad * 2, pad, pad)
+        }
+        val tv = android.widget.TextView(this).apply {
+            this.text = "Uygulama önceki açılışta çöktü. Aşağıdaki metni kopyalayıp gönderin:\n\n" + text
+            setTextColor(android.graphics.Color.WHITE)
+            textSize = 11f
+            typeface = android.graphics.Typeface.MONOSPACE
+            setTextIsSelectable(true)
+        }
+        val sv = android.widget.ScrollView(this).apply { addView(tv) }
+        root.addView(sv, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(android.widget.Button(this).apply {
+            this.text = "Kopyala"
+            setOnClickListener {
+                val cm = getSystemService(android.content.ClipboardManager::class.java)
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("crash", text))
+            }
+        })
+        root.addView(android.widget.Button(this).apply {
+            this.text = "Temizle ve yeniden dene"
+            setOnClickListener { f.delete(); recreate() }
+        })
+        setContentView(root)
+    }
 }
 
 @Composable
 fun AppRoot(vm: AppViewModel = viewModel()) {
     var screen by remember { mutableStateOf<Screen>(Screen.Main) }
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var tab by remember { mutableIntStateOf(0) }
     BackHandler(screen !is Screen.Main) {
         screen = when (val s = screen) {
             is Screen.Player -> Screen.Editor(s.id)
