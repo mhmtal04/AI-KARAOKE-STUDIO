@@ -64,7 +64,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
     private var analysisJob: Job? = null
 
-    init { viewModelScope.launch(io) { projects = store.list() } }
+    init {
+        viewModelScope.launch {
+            val list = withContext(io) { store.list() }
+            projects = list
+        }
+    }
 
     fun project(id: String) = projects.find { it.id == id }
 
