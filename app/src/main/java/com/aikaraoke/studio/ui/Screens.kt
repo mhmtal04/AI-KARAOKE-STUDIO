@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -112,10 +113,11 @@ fun HomeTab(vm: AppViewModel, onOpen: (String) -> Unit, goTab: (Int) -> Unit) {
         if (uri != null) vm.importAudio(uri, onOpen)
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(16.dp))
-        WaveHeader()
-        Spacer(Modifier.height(12.dp))
-        Text("AI KARAOKE STUDIO", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = Purple)
+        androidx.compose.foundation.Image(
+            painterResource(com.aikaraoke.studio.R.drawable.logo), "AI Karaoke Studio",
+            Modifier.size(240.dp).clip(RoundedCornerShape(28.dp))
+        )
+        Spacer(Modifier.height(8.dp))
         Text("Şarkılarınıza hayat verin", color = Dim)
         Spacer(Modifier.height(28.dp))
         GradientButton("Yeni Karaoke Oluştur", Icons.Filled.Add, Modifier.fillMaxWidth().height(64.dp)) {
